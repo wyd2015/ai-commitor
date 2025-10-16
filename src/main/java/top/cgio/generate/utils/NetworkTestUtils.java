@@ -23,7 +23,7 @@ public class NetworkTestUtils {
 
         Request request = new Request.Builder()
             .url(url)
-            .header("User-Agent", "AI-Commit-Plugin/1.0")
+            .header("User-Agent", "AI-Commitor/1.0")
             .build();
 
         try (Response response = client.newCall(request).execute()) {

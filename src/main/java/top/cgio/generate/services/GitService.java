@@ -129,12 +129,14 @@ public class GitService {
      * 获取变更详情
      */
     private String getChangeDetails(@NotNull Change change) {
-        if (change.getBeforeRevision() == null && change.getAfterRevision() != null) {
+        boolean isNew = change.getBeforeRevision() == null && change.getAfterRevision() != null;
+        boolean isDeleted = change.getBeforeRevision() != null && change.getAfterRevision() == null;
+
+        if (isNew) {
             return "新建";
-        } else if (change.getBeforeRevision() != null && change.getAfterRevision() == null) {
+        } else if (isDeleted) {
             return "删除";
         } else if (change.getBeforeRevision() != null && change.getAfterRevision() != null) {
-            // 这里可以进一步分析变更内容
             return "内容已修改";
         }
         return "";

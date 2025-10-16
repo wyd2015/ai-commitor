@@ -12,7 +12,9 @@ import org.jetbrains.annotations.Nullable;
 import top.cgio.generate.services.AIService;
 import top.cgio.generate.services.AIServiceFactory;
 import top.cgio.generate.ui.PasswordFieldWithToggle;
+import top.cgio.generate.ui.UIComponentFactory;
 import top.cgio.generate.utils.NetworkTestUtils;
+import top.cgio.generate.utils.ValidationUtils;
 
 import javax.swing.*;
 import java.awt.*;
@@ -53,33 +55,27 @@ public class AppSettingsConfigurable implements Configurable {
     @Override
     public @Nullable JComponent createComponent() {
         // 创建组件
-        apiProviderComboBox = new JComboBox<>(AIServiceFactory.getSupportedProviders());
-        apiProviderComboBox.setToolTipText("选择AI服务提供商");
+        apiProviderComboBox = UIComponentFactory.createApiProviderComboBox();
         apiProviderComboBox.addActionListener(e -> updateApiKeyFieldVisibility());
 
         apiKeyField = new PasswordFieldWithToggle();
         apiKeyField.setColumns(30);
         updateApiKeyFieldPlaceholder();
 
-        defaultFormatComboBox = new JComboBox<>(new String[]{"conventional", "simple"});
-        defaultFormatComboBox.setToolTipText("选择默认的提交信息格式");
+        defaultFormatComboBox = UIComponentFactory.createFormatComboBox();
 
-        maxTokensField = new JBTextField(10);
+        maxTokensField = UIComponentFactory.createTextField(10, "生成提交信息的最大token数");
         maxTokensField.setText("300");
-        maxTokensField.setToolTipText("生成提交信息的最大token数");
 
-        temperatureField = new JBTextField(10);
+        temperatureField = UIComponentFactory.createTextField(10, "控制生成内容的随机性 (0.0-1.0)");
         temperatureField.setText("0.7");
-        temperatureField.setToolTipText("控制生成内容的随机性 (0.0-1.0)");
 
         // Ollama相关组件
-        ollamaUrlField = new JBTextField(30);
+        ollamaUrlField = UIComponentFactory.createTextField(30, "Ollama服务地址");
         ollamaUrlField.setText("http://localhost:11434/api/chat");
-        ollamaUrlField.setToolTipText("Ollama服务地址");
 
-        ollamaModelField = new JBTextField(20);
+        ollamaModelField = UIComponentFactory.createTextField(20, "Ollama模型名称");
         ollamaModelField.setText("llama3.1");
-        ollamaModelField.setToolTipText("Ollama模型名称");
 
         testConnectionButton = new JButton("测试连接");
         testConnectionButton.addActionListener(new TestConnectionListener());
@@ -87,11 +83,8 @@ public class AppSettingsConfigurable implements Configurable {
         networkDiagnosisButton = new JButton("网络诊断");
         networkDiagnosisButton.addActionListener(new NetworkDiagnosisListener());
 
-        connectionStatusLabel = new JBLabel("未测试");
-        connectionStatusLabel.setBorder(JBUI.Borders.empty(5));
-
-        networkStatusLabel = new JBLabel("未诊断");
-        networkStatusLabel.setBorder(JBUI.Borders.empty(5));
+        connectionStatusLabel = UIComponentFactory.createLabel("未测试");
+        networkStatusLabel = UIComponentFactory.createLabel("未诊断");
 
         // 创建Ollama面板
         ollamaPanel = createOllamaPanel();
@@ -103,13 +96,7 @@ public class AppSettingsConfigurable implements Configurable {
         gbc.insets = new Insets(5, 5, 5, 5);
         gbc.anchor = GridBagConstraints.WEST;
 
-        // API提供商选择
-        String[] providers = AIServiceFactory.getSupportedProviders();
-        String[] displayNames = new String[providers.length];
-        for (int i = 0; i < providers.length; i++) {
-            displayNames[i] = AIServiceFactory.getProviderDisplayName(providers[i]);
-        }
-        apiProviderComboBox.setModel(new DefaultComboBoxModel<>(displayNames));
+        // API提供商选择已通过UIComponentFactory.createApiProviderComboBox()处理
 
         gbc.gridx = 0;
         gbc.gridy = 0;
@@ -306,26 +293,10 @@ public class AppSettingsConfigurable implements Configurable {
      * 创建连接测试面板
      */
     private JPanel createConnectionTestPanel() {
-        JPanel panel = new JPanel(new BorderLayout(5, 5));
-
-        // 第一行：API连接测试
-        JPanel apiPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        apiPanel.add(testConnectionButton);
-        apiPanel.add(connectionStatusLabel);
-
-        // 第二行：网络诊断
-        JPanel networkPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        networkPanel.add(networkDiagnosisButton);
-        networkPanel.add(networkStatusLabel);
-
-        JPanel combinedPanel = new JPanel();
-        combinedPanel.setLayout(new BoxLayout(combinedPanel, BoxLayout.Y_AXIS));
-        combinedPanel.add(apiPanel);
-        combinedPanel.add(networkPanel);
-
-        panel.add(combinedPanel, BorderLayout.WEST);
-
-        return panel;
+        return UIComponentFactory.createConnectionTestPanel(
+            testConnectionButton, networkDiagnosisButton,
+            connectionStatusLabel, networkStatusLabel
+        );
     }
 
     @Override
@@ -345,25 +316,11 @@ public class AppSettingsConfigurable implements Configurable {
         AppSettings settings = AppSettings.getInstance();
 
         // 验证输入
-        try {
-            int maxTokens = Integer.parseInt(maxTokensField.getText());
-            if (maxTokens < 1 || maxTokens > 1000) {
-                throw new ConfigurationException("最大Token数必须在1-1000之间");
-            }
-            settings.setMaxTokens(maxTokens);
-        } catch (NumberFormatException e) {
-            throw new ConfigurationException("最大Token数必须是数字");
-        }
+        int maxTokens = ValidationUtils.validateMaxTokens(maxTokensField.getText());
+        settings.setMaxTokens(maxTokens);
 
-        try {
-            double temperature = Double.parseDouble(temperatureField.getText());
-            if (temperature < 0.0 || temperature > 1.0) {
-                throw new ConfigurationException("Temperature必须在0.0-1.0之间");
-            }
-            settings.setTemperature(temperature);
-        } catch (NumberFormatException e) {
-            throw new ConfigurationException("Temperature必须是数字");
-        }
+        double temperature = ValidationUtils.validateTemperature(temperatureField.getText());
+        settings.setTemperature(temperature);
 
         // 保存设置
         settings.setApiProvider(getSelectedProvider());

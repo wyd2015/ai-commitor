@@ -7,6 +7,7 @@ import com.intellij.openapi.diagnostic.Logger;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.ui.Messages;
 import com.intellij.openapi.util.IconLoader;
+import com.intellij.icons.AllIcons;
 import com.intellij.openapi.vcs.CommitMessageI;
 import com.intellij.openapi.vcs.VcsDataKeys;
 import org.jetbrains.annotations.NotNull;
@@ -25,7 +26,7 @@ public class CommitMessageInlineAction extends AnAction {
     private static final Logger LOG = Logger.getInstance(CommitMessageInlineAction.class);
 
     public CommitMessageInlineAction() {
-        super("AI生成提交信息", "使用AI智能生成提交信息", IconLoader.getIcon("/icons/ai-icon.svg", CommitMessageInlineAction.class));
+        super("AI生成提交信息", "使用AI智能生成提交信息", AllIcons.Actions.IntentionBulb);
     }
 
     @Override
