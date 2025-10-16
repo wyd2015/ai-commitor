@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="128" height="128" viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg">
+  <!-- 圆形背景 - Monika主题色 -->
+  <circle cx="64" cy="64" r="60" fill="#FFD966" stroke="#E6C35C" stroke-width="1"/>
+
+  <!-- AI Commitor文字 - 上下排列 -->
+  <g transform="translate(64, 64)">
+    <!-- AI文字 -->
+    <text x="0" y="-10"
+          font-family="Arial, sans-serif"
+          font-size="28"
+          font-weight="bold"
+          fill="#6B4226"
+          text-anchor="middle">AI</text>
+
+    <!-- Commitor文字 -->
+    <text x="0" y="18"
+          font-family="Arial, sans-serif"
+          font-size="20"
+          font-weight="600"
+          fill="#6B4226"
+          text-anchor="middle">Commitor</text>
+  </g>
+
+  <!-- 外圈装饰 -->
+  <circle cx="64" cy="64" r="58" fill="none" stroke="#6B4226" stroke-width="0.5" opacity="0.2"/>
+</svg>

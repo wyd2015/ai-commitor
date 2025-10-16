@@ -1,0 +1,83 @@
+<idea-plugin>
+    <id>top.cgio.generate</id>
+    <name>AI Commitor</name>
+    <vendor email="wyd790108961@gmail.com" url="https://wyd2015.github.io">静海潜蛟</vendor>
+
+    <!-- 插件图标，用于在插件列表中显示 -->
+    <icon>pluginIcon.png</icon>
+
+    <description><![CDATA[
+    <html>
+    <body>
+    <h2>智能AI Git提交信息生成器，支持多种AI模型，提供类似通义灵码的用户体验</h2>
+
+    <h3>🚀 核心功能：</h3>
+    <ul>
+    <li>智能生成Git提交信息：AI分析代码变更，自动生成详细、结构化的提交信息</li>
+    <li>通义灵码风格体验：在Git提交对话框中直接生成，无打扰填充到输入框</li>
+    <li>多AI模型支持：支持DeepSeek在线API和Ollama本地部署模型</li>
+    <li>多种提交格式：Conventional Commits、Simple等格式支持</li>
+    <li>智能密码切换：API密钥显示/隐藏功能，安全便捷</li>
+    </ul>
+
+    <h3>🤝 AI模型支持：</h3>
+    <ul>
+    <li><strong>DeepSeek (免费在线)</strong>：无需本地部署，直接使用DeepSeek高质量AI模型</li>
+    <li><strong>Ollama (本地部署)</strong>：支持本地运行的开源模型，保护数据隐私</li>
+    <li>支持模型：llama3.1、qwen2.5、codellama等多种开源模型</li>
+    </ul>
+
+    <h3>💡 特色功能：</h3>
+    <ul>
+    <li>一键AI生成：在Git提交对话框中直接生成AI提交信息</li>
+    <li>静默填充：生成后直接填充到输入框，无需手动复制粘贴</li>
+    <li>详细分析：分析代码变更的技术细节和业务逻辑，生成详细说明</li>
+    <li>网络诊断工具：详细的连接问题诊断和解决建议</li>
+    <li>本地模型支持：无需联网，完全本地化AI推理</li>
+    </ul>
+
+    <h3>🔧 技术特性：</h3>
+    <ul>
+    <li>支持IntelliJ IDEA 2024.3.3+</li>
+    <li>支持所有基于IntelliJ Platform的IDE</li>
+    <li>完善的错误处理和静默操作</li>
+    <li>安全的API密钥管理和存储</li>
+    <li>灵活的模型配置选项</li>
+    </ul>
+
+    <h3>📝 使用方式：</h3>
+    <ol>
+    <li>选择AI提供商：DeepSeek（在线）或Ollama（本地）</li>
+    <li>配置相应参数：DeepSeek API密钥 或 Ollama本地服务地址</li>
+    <li>在Git提交对话框中点击"AI生成"按钮</li>
+    <li>AI自动分析变更并直接填充到提交信息输入框</li>
+    </ol>
+
+    <p><strong>适用于需要规范化Git提交信息的个人开发者和团队。</strong></p>
+    </body>
+    </html>
+    ]]></description>
+
+    <depends>com.intellij.modules.platform</depends>
+    <depends>Git4Idea</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <applicationService serviceImplementation="top.cgio.generate.settings.AppSettings"/>
+        <projectService serviceImplementation="top.cgio.generate.services.GitService"/>
+
+        <applicationConfigurable parentId="tools" instance="top.cgio.generate.settings.AppSettingsConfigurable"
+                                 id="top.cgio.generate.settings" displayName="AI Commitor"/>
+    </extensions>
+
+    <actions>
+        <action id="AICommitPlugin.CommitMessageInlineAction"
+                class="top.cgio.generate.actions.CommitMessageInlineAction"
+                text="AI生成"
+                description="在提交信息输入框上方生成AI提交信息"
+                icon="top.cgio.generate.icons.PluginIcons.AI_ICON">
+            <add-to-group group-id="Vcs.MessageActionGroup" anchor="first"/>
+        </action>
+    </actions>
+
+    <idea-version since-build="243.1" until-build="243.*"/>
+</idea-plugin>
