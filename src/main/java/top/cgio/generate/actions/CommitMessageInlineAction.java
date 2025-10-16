@@ -69,44 +69,62 @@ public class CommitMessageInlineAction extends AnAction {
         SwingWorker<String, Void> worker = new SwingWorker<>() {
             @Override
             protected String doInBackground() throws Exception {
-                GitService gitService = new GitService(project);
-                var changes = gitService.getUncommittedChanges();
-                String changesDescription = gitService.getChangesDescription(changes);
+                try {
+                    GitService gitService = new GitService(project);
+                    var changes = gitService.getUncommittedChanges();
+                    String changesDescription = gitService.getChangesDescription(changes);
 
-                AIService aiService = AIServiceFactory.createAIService(project);
-                return aiService.generateCommitMessage(changesDescription, "conventional");
+                    AIService aiService = AIServiceFactory.createAIService(project);
+                    return aiService.generateCommitMessage(changesDescription, "conventional");
+                } catch (Exception ex) {
+                    LOG.error("生成提交信息时发生异常", ex);
+                    throw ex;
+                }
             }
 
             @Override
             protected void done() {
-                progressIndicator.dispose();
-                try {
-                    String result = get();
-                    if (result != null && !result.startsWith("错误")) {
-                        // 在EDT线程中填充到commit输入框，无提示
-                        SwingUtilities.invokeLater(() -> {
-                            try {
-                                // 尝试填充到commit输入框
-                                boolean success = fillCommitMessage(result, e);
+                // 确保进度条在处理完成后才关闭
+                SwingUtilities.invokeLater(() -> {
+                    try {
+                        String result = get();
+                        if (result != null && !result.startsWith("错误")) {
+                            // 在EDT线程中填充到commit输入框，无提示
+                            boolean success = fillCommitMessage(result, e);
 
-                                if (!success) {
-                                    // 如果填充失败，复制到剪贴板作为备选方案，无提示
-                                    java.awt.Toolkit.getDefaultToolkit()
-                                        .getSystemClipboard()
-                                        .setContents(new java.awt.datatransfer.StringSelection(result), null);
-                                }
-                            } catch (Exception ex) {
-                                LOG.error("填充提交信息失败", ex);
-                                // 静默处理错误，不显示任何对话框
+                            if (!success) {
+                                // 如果填充失败，复制到剪贴板作为备选方案，无提示
+                                java.awt.Toolkit.getDefaultToolkit()
+                                    .getSystemClipboard()
+                                    .setContents(new java.awt.datatransfer.StringSelection(result), null);
                             }
-                        });
+                        } else {
+                            LOG.warn("生成提交信息失败: " + result);
+                        }
+                    } catch (Exception ex) {
+                        LOG.error("处理生成结果失败", ex);
+                        // 静默处理错误，不显示对话框
+                    } finally {
+                        // 最后关闭进度条
+                        progressIndicator.dispose();
                     }
-                } catch (Exception e) {
-                    LOG.error("处理生成结果失败", e);
-                    // 静默处理错误，不显示对话框
-                }
+                });
             }
         };
+
+        // 添加异常处理，确保进度条能正确关闭
+        worker.addPropertyChangeListener(evt -> {
+            if ("state".equals(evt.getPropertyName()) && SwingWorker.StateValue.DONE.equals(evt.getNewValue())) {
+                try {
+                    worker.get();
+                } catch (Exception ex) {
+                    LOG.error("后台任务执行失败", ex);
+                    SwingUtilities.invokeLater(() -> {
+                        progressIndicator.dispose();
+                    });
+                }
+            }
+        });
 
         // 显示进度指示器
         progressIndicator.show();
@@ -161,23 +179,41 @@ public class CommitMessageInlineAction extends AnAction {
         private JDialog dialog;
         private JProgressBar progressBar;
         private JLabel label;
+        private volatile boolean disposed = false;
 
         public ProgressIndicator() {
+            // 确保在EDT线程中创建UI组件
+            if (!SwingUtilities.isEventDispatchThread()) {
+                try {
+                    SwingUtilities.invokeAndWait(() -> initializeDialog());
+                } catch (Exception e) {
+                    LOG.error("初始化进度对话框失败", e);
+                }
+            } else {
+                initializeDialog();
+            }
+        }
+
+        private void initializeDialog() {
             dialog = new JDialog();
             dialog.setTitle("AI生成中");
-            dialog.setSize(250, 80);
+            dialog.setSize(300, 100);
             dialog.setLocationRelativeTo(null);
             dialog.setModal(false);
             dialog.setDefaultCloseOperation(JDialog.DO_NOTHING_ON_CLOSE);
-            dialog.setAlwaysOnTop(false);
+            dialog.setAlwaysOnTop(true);
+            dialog.setResizable(false);
 
             JPanel panel = new JPanel();
-            panel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
-            panel.setLayout(new BorderLayout(5, 5));
+            panel.setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
+            panel.setLayout(new BorderLayout(10, 10));
 
             label = new JLabel("正在生成AI提交信息...", SwingConstants.CENTER);
+            label.setFont(label.getFont().deriveFont(Font.PLAIN, 12));
+
             progressBar = new JProgressBar();
             progressBar.setIndeterminate(true);
+            progressBar.setPreferredSize(new Dimension(250, 20));
 
             panel.add(label, BorderLayout.NORTH);
             panel.add(progressBar, BorderLayout.CENTER);
@@ -186,12 +222,30 @@ public class CommitMessageInlineAction extends AnAction {
         }
 
         public void show() {
-            dialog.setVisible(true);
+            if (!disposed && dialog != null) {
+                SwingUtilities.invokeLater(() -> {
+                    if (!disposed && dialog != null) {
+                        dialog.setVisible(true);
+                        dialog.toFront();
+                    }
+                });
+            }
         }
 
         public void dispose() {
-            dialog.setVisible(false);
-            dialog.dispose();
+            if (!disposed) {
+                disposed = true;
+                SwingUtilities.invokeLater(() -> {
+                    if (dialog != null) {
+                        try {
+                            dialog.setVisible(false);
+                            dialog.dispose();
+                        } catch (Exception e) {
+                            LOG.error("关闭进度对话框失败", e);
+                        }
+                    }
+                });
+            }
         }
     }
 }
