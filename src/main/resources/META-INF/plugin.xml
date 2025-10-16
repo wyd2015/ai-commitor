@@ -6,51 +6,38 @@
     <description><![CDATA[
     <html>
     <body>
-    <h2>智能AI Git提交信息生成器，支持多种AI模型，提供类似通义灵码的用户体验</h2>
+    <h2>AI-powered Git commit message generator</h2>
+    <p>AI-powered Git commit message generator that supports multiple AI models and provides an experience similar to popular AI coding assistants. This plugin analyzes your code changes and automatically generates detailed, structured commit messages directly in the Git commit dialog.</p>
 
-    <h3>🚀 核心功能：</h3>
+    <h3>Key Features:</h3>
     <ul>
-    <li>智能生成Git提交信息：AI分析代码变更，自动生成详细、结构化的提交信息</li>
-    <li>通义灵码风格体验：在Git提交对话框中直接生成，无打扰填充到输入框</li>
-    <li>多AI模型支持：支持DeepSeek在线API和Ollama本地部署模型</li>
-    <li>多种提交格式：Conventional Commits、Simple等格式支持</li>
-    <li>智能密码切换：API密钥显示/隐藏功能，安全便捷</li>
+    <li>Intelligent commit message generation using AI analysis of code changes</li>
+    <li>Seamless integration with Git commit dialog, similar to AI coding assistants</li>
+    <li>Support for multiple AI models: DeepSeek (online API) and Ollama (local deployment)</li>
+    <li>Multiple commit message formats: Conventional Commits, Simple, and more</li>
+    <li>Secure API key management with show/hide functionality</li>
+    <li>Silent operation - generates and fills commit messages without disrupting workflow</li>
+    <li>Network diagnostic tools for troubleshooting connection issues</li>
+    <li>Support for local AI models without internet connectivity</li>
     </ul>
 
-    <h3>🤝 AI模型支持：</h3>
+    <h3>AI Model Support:</h3>
     <ul>
-    <li><strong>DeepSeek (免费在线)</strong>：无需本地部署，直接使用DeepSeek高质量AI模型</li>
-    <li><strong>Ollama (本地部署)</strong>：支持本地运行的开源模型，保护数据隐私</li>
-    <li>支持模型：llama3.1、qwen2.5、codellama等多种开源模型</li>
+    <li><strong>DeepSeek</strong>: Free online AI service with high-quality model access</li>
+    <li><strong>Ollama</strong>: Local deployment supporting open-source models like llama3.1, qwen2.5, codellama</li>
+    <li>Flexible model configuration options for different use cases</li>
     </ul>
 
-    <h3>💡 特色功能：</h3>
+    <h3>Technical Features:</h3>
     <ul>
-    <li>一键AI生成：在Git提交对话框中直接生成AI提交信息</li>
-    <li>静默填充：生成后直接填充到输入框，无需手动复制粘贴</li>
-    <li>详细分析：分析代码变更的技术细节和业务逻辑，生成详细说明</li>
-    <li>网络诊断工具：详细的连接问题诊断和解决建议</li>
-    <li>本地模型支持：无需联网，完全本地化AI推理</li>
+    <li>Compatible with IntelliJ IDEA 2024.3.3 and newer</li>
+    <li>Works with all IntelliJ Platform-based IDEs</li>
+    <li>Comprehensive error handling and silent operation</li>
+    <li>Secure API key storage and management</li>
+    <li>Customizable model parameters and settings</li>
     </ul>
 
-    <h3>🔧 技术特性：</h3>
-    <ul>
-    <li>支持IntelliJ IDEA 2024.3.3+</li>
-    <li>支持所有基于IntelliJ Platform的IDE</li>
-    <li>完善的错误处理和静默操作</li>
-    <li>安全的API密钥管理和存储</li>
-    <li>灵活的模型配置选项</li>
-    </ul>
-
-    <h3>📝 使用方式：</h3>
-    <ol>
-    <li>选择AI提供商：DeepSeek（在线）或Ollama（本地）</li>
-    <li>配置相应参数：DeepSeek API密钥 或 Ollama本地服务地址</li>
-    <li>在Git提交对话框中点击"AI生成"按钮</li>
-    <li>AI自动分析变更并直接填充到提交信息输入框</li>
-    </ol>
-
-    <p><strong>适用于需要规范化Git提交信息的个人开发者和团队。</strong></p>
+    <p><strong>Perfect for individual developers and teams who need standardized Git commit messages with AI assistance.</strong></p>
     </body>
     </html>
     ]]></description>
